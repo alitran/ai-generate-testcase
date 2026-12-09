@@ -1,0 +1,10 @@
+**
+!requirements.txt
+!agents/
+!agents/**
+!prompts/
+!prompts/**
+!web/
+!web/**
+**/__pycache__
+**/.DS_Store

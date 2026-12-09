@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Testcase Studio</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <a class="brand" href="/">
+        <span class="brand-icon" aria-hidden="true">✓</span>
+        <span>Testcase Studio<small>QA WORKSPACE</small></span>
+      </a>
+      <nav aria-label="Workspace">
+        <a href="/" data-page="/"><span aria-hidden="true">◫</span> Trao đổi với AI</a>
+        <a href="/settings" data-page="/settings"><span aria-hidden="true">⚙</span> Cấu hình AI</a>
+        <a href="/results" data-page="/results"><span aria-hidden="true">☷</span> Kết quả testcase</a>
+      </nav>
+      <div class="sidebar-footer"><span class="status-dot"></span> Workspace cục bộ</div>
+    </aside>
+    <main>
+      <header class="topbar">
+        <span id="breadcrumb">Workspace</span>
+        <a href="/settings" class="model-chip" id="active-model">Đang tải…</a>
+      </header>
+      <div class="content">
+        <div id="notice" class="notice" role="status" hidden></div>
+        <section id="conversation" hidden>
+          <header class="page-heading">
+            <h1>Trao đổi với AI</h1>
+            <p>Thêm tài liệu yêu cầu, sau đó trả lời các câu hỏi để hoàn thiện bộ testcase.</p>
+          </header>
+          <div class="columns">
+            <div class="stack">
+              <form id="document-form" class="card">
+                <div class="card-heading"><div><h2>Tài liệu yêu cầu</h2><p id="file-name">Dán nội dung hoặc chọn tệp Markdown / TXT.</p></div><label class="button secondary upload">Chọn tệp<input id="file-input" type="file" accept=".md,.txt"></label></div>
+                <label class="field-label" for="document">Nội dung requirement</label>
+                <textarea id="document" rows="11" maxlength="80000" required placeholder="Ví dụ&#10;AC-01: Người dùng có thể đăng nhập bằng email và mật khẩu."></textarea>
+                <div class="form-footer"><span class="muted" id="document-count"></span><button class="secondary" type="submit" id="save-draft">Lưu tài liệu</button><button type="submit">Tạo testcase</button></div>
+              </form>
+              <section class="card" id="clarification">
+                <div class="card-heading"><div><h2>Trao đổi làm rõ</h2><p id="clarification-source">Các câu hỏi AI cần bạn xác nhận.</p></div></div>
+                <div id="rounds"></div>
+                <form id="answers-form" hidden>
+                  <div id="questions" class="stack"></div>
+                  <div class="form-footer"><button type="submit">Gửi và cập nhật testcase</button></div>
+                </form>
+                <p id="no-questions" class="empty-inline">Câu hỏi sẽ xuất hiện tại đây sau khi phân tích tài liệu.</p>
+              </section>
+            </div>
+            <aside class="card overview">
+              <h2>Phiên hiện tại</h2>
+              <dl><div><dt>Provider</dt><dd id="overview-provider">—</dd></div><div><dt>Model</dt><dd id="overview-model">—</dd></div><div><dt>Câu hỏi đang mở</dt><dd id="overview-questions">0</dd></div></dl>
+              <p id="demo-note" class="empty-inline" hidden>Demo dùng fixture Login cố định để thử luồng thao tác. Chọn provider khác để phân tích tài liệu bằng AI.</p>
+              <a class="button secondary wide" id="latest-link" href="/results" hidden>Xem testcase đã tạo</a>
+            </aside>
+          </div>
+        </section>
+        <section id="settings" hidden>
+          <header class="page-heading"><h1>Cấu hình AI</h1><p>Chọn provider và model cho lần tạo hoặc cập nhật testcase kế tiếp.</p></header>
+          <form class="card settings-card" id="settings-form">
+            <h2>AI agent</h2>
+            <label class="field-label" for="provider">Provider</label>
+            <select id="provider"></select>
+            <label class="field-label" for="model">Model ID</label>
+            <input id="model" type="text" maxlength="200" placeholder="Để trống để dùng cấu hình mặc định">
+            <div id="endpoint-fields" hidden>
+              <label class="field-label" for="endpoint">Endpoint URL</label>
+              <input id="endpoint" type="url" maxlength="2048" placeholder="http://host.docker.internal:11434/v1" aria-describedby="endpoint-help">
+              <p class="field-hint" id="endpoint-help">Để trống để dùng endpoint trong .env. Khi đổi URL, nhập lại key nếu endpoint mới yêu cầu.</p>
+            </div>
+            <div id="api-key-fields" hidden>
+              <label class="field-label" for="api-key">API key</label>
+              <input id="api-key" type="password" maxlength="4096" autocomplete="new-password" spellcheck="false" aria-describedby="key-status">
+              <p class="field-hint" id="key-status"></p>
+              <label class="check-field" id="remove-key-field" hidden><input id="remove-key" type="checkbox"> Xóa API key đã lưu trên giao diện</label>
+            </div>
+            <p class="empty-inline" id="provider-help"></p>
+            <div class="form-footer"><button type="submit">Lưu cấu hình</button></div>
+          </form>
+        </section>
+        <section id="results" hidden>
+          <header class="page-heading"><h1>Kết quả testcase</h1><p>Xem các bản nháp, câu hỏi còn mở và lịch sử các lần tạo.</p></header>
+          <div id="results-empty" class="card" hidden><h2>Chưa có báo cáo</h2><p>Thêm requirement để tạo bộ testcase đầu tiên.</p><a class="button" href="/">Mở trang trao đổi</a></div>
+          <div id="report-panel" hidden>
+            <section class="card report-toolbar">
+              <div><label class="field-label" for="report-select">Lần tạo</label><select id="report-select"></select></div>
+              <div class="download-actions">
+                <a class="button secondary" id="download-csv">Tải CSV</a>
+                <a class="button secondary" id="download-json">Tải JSON</a>
+              </div>
+            </section>
+            <div class="metrics" id="metrics"></div>
+            <section class="card">
+              <div class="card-heading"><div><h2>Danh sách testcase</h2><p id="report-meta"></p></div><input id="filter" type="search" placeholder="Tìm theo tên, ID hoặc AC" aria-label="Tìm testcase"></div>
+              <div id="cases" class="stack"></div>
+            </section>
+            <section class="card notes" id="notes"></section>
+            <details class="card notes" id="report-context" hidden>
+              <summary>Tài liệu và trao đổi của lần tạo này</summary>
+              <pre id="report-document"></pre>
+              <div id="report-rounds"></div>
+            </details>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

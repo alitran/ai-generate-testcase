@@ -7,17 +7,19 @@ from typing import Any
 class OpenAICompatibleProvider:
     name = "openai_compatible"
 
-    def __init__(self, client: Any | None = None):
+    def __init__(
+        self, client: Any | None = None, *, api_key: str | None = None, base_url: str | None = None,
+    ):
         if client is None:
             from openai import OpenAI
-            base_url = os.getenv("OPENAI_COMPATIBLE_BASE_URL", "").strip()
-            if not base_url:
+            endpoint = base_url or os.getenv("OPENAI_COMPATIBLE_BASE_URL", "").strip()
+            if not endpoint:
                 raise ValueError(
                     "Thiếu OPENAI_COMPATIBLE_BASE_URL. Hãy điền endpoint do nhà cung cấp cung cấp."
                 )
             client = OpenAI(
-                api_key=os.getenv("OPENAI_COMPATIBLE_API_KEY") or "local-no-key",
-                base_url=base_url,
+                api_key=api_key or (os.getenv("OPENAI_COMPATIBLE_API_KEY") if not base_url else None) or "local-no-key",
+                base_url=endpoint,
             )
         self.client = client
 

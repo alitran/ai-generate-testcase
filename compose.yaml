@@ -1,0 +1,28 @@
+services:
+  studio:
+    build: .
+    ports:
+      - "127.0.0.1:${STUDIO_PORT:-8080}:8080"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      MYSQL_HOST: ${STUDIO_LOCAL_MYSQL_HOST:-mysql84-testcase}
+      MYSQL_PORT: ${STUDIO_LOCAL_MYSQL_PORT:-3306}
+      MYSQL_DATABASE: ${STUDIO_LOCAL_MYSQL_DATABASE:-testcase_studio}
+      MYSQL_USER: ${STUDIO_LOCAL_MYSQL_USER:-testcase_studio_app}
+      MYSQL_PASSWORD: ${STUDIO_LOCAL_MYSQL_PASSWORD:?Set STUDIO_LOCAL_MYSQL_PASSWORD in .env}
+    volumes:
+      - studio-data:/workspace-data:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      default: {}
+      local-mysql:
+        ipv4_address: 172.30.112.2
+volumes:
+  studio-data:
+networks:
+  local-mysql:
+    name: testcase-studio-local-mysql
+    external: true

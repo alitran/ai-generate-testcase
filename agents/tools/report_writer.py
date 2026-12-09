@@ -3,13 +3,28 @@ from __future__ import annotations
 import csv
 import json
 from pathlib import Path
-from typing import Any
+from typing import Any, TextIO
 
 CSV_FIELDS = [
     "test_case_id", "requirement_ref", "title", "priority", "test_type",
     "preconditions", "test_data", "steps", "expected_result",
     "needs_clarification", "clarification_question",
 ]
+
+
+def write_csv(report: dict[str, Any], handle: TextIO) -> None:
+    writer = csv.DictWriter(handle, fieldnames=CSV_FIELDS)
+    writer.writeheader()
+    for case in report["test_cases"]:
+        row = {key: case[key] for key in CSV_FIELDS}
+        row["steps"] = "\n".join(f"{i}. {step}" for i, step in enumerate(case["steps"], start=1))
+        row["needs_clarification"] = "Yes" if case["needs_clarification"] else "No"
+        for key, value in row.items():
+            if isinstance(value, str) and (
+                value.startswith(("\t", "\r", "\n")) or value.lstrip().startswith(("=", "+", "-", "@", "＝", "＋", "－", "＠"))
+            ):
+                row[key] = "'" + value
+        writer.writerow(row)
 
 
 def write_report(report: dict[str, Any], output_dir: Path, stem: str) -> dict[str, Path]:
@@ -20,13 +35,7 @@ def write_report(report: dict[str, Any], output_dir: Path, stem: str) -> dict[st
 
     json_path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     with csv_path.open("w", encoding="utf-8-sig", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=CSV_FIELDS, extrasaction="ignore")
-        writer.writeheader()
-        for case in report["test_cases"]:
-            row = dict(case)
-            row["steps"] = "\n".join(f"{i}. {step}" for i, step in enumerate(case["steps"], start=1))
-            row["needs_clarification"] = "Yes" if case["needs_clarification"] else "No"
-            writer.writerow(row)
+        write_csv(report, handle)
 
     lines = ["# Testcase review notes", "", f"Số testcase: {len(report['test_cases'])}", ""]
     gaps = report.get("requirement_gaps", [])

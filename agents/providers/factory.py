@@ -33,21 +33,23 @@ def resolve_model(provider: str, explicit_model: str | None = None) -> str:
     return model
 
 
-def build_provider(name: str, *, client: Any | None = None):
+def build_provider(
+    name: str, *, client: Any | None = None, api_key: str | None = None, base_url: str | None = None,
+):
     """Build a provider adapter by name. Optional client is useful for unit tests."""
     provider = name.lower().strip()
     if provider == "openai":
         from .openai_provider import OpenAIProvider
-        return OpenAIProvider(client=client)
+        return OpenAIProvider(client=client, api_key=api_key)
     if provider == "anthropic":
         from .anthropic_provider import AnthropicProvider
-        return AnthropicProvider(client=client)
+        return AnthropicProvider(client=client, api_key=api_key)
     if provider == "gemini":
         from .gemini_provider import GeminiProvider
-        return GeminiProvider(client=client)
+        return GeminiProvider(client=client, api_key=api_key)
     if provider == "openai_compatible":
         from .openai_compatible_provider import OpenAICompatibleProvider
-        return OpenAICompatibleProvider(client=client)
+        return OpenAICompatibleProvider(client=client, api_key=api_key, base_url=base_url)
     if provider == "demo":
         from .demo_provider import DemoProvider
         return DemoProvider()

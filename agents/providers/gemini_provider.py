@@ -7,10 +7,10 @@ from typing import Any
 class GeminiProvider:
     name = "gemini"
 
-    def __init__(self, client: Any | None = None):
+    def __init__(self, client: Any | None = None, *, api_key: str | None = None):
         if client is None:
             from google import genai
-            client = genai.Client(api_key=os.getenv("GOOGLE_API_KEY") or None)
+            client = genai.Client(api_key=api_key or os.getenv("GOOGLE_API_KEY") or None)
         self.client = client
 
     def generate(self, *, system_prompt: str, user_input: str, model: str) -> str:
